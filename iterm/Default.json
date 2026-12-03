@@ -721,6 +721,7 @@
       },
       "Terminal Type": "xterm-256color",
       "Transparency": 0.10120535714285712,
+      "Only The Default BG Color Uses Transparency": false,
       "Underline Color (Dark)": {
         "Alpha Component": 1.0,
         "Blue Component": 0.12941177189350128,
