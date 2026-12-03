@@ -40,6 +40,8 @@ Optional, macOS only. `iterm/Default.json` is my iTerm2 profile (font, colors, k
 4. **Make it your default.** Select the profile and click **Other Actions → Set as Default**.
 5. **Open a new iTerm2 window** so the profile applies.
 
+The profile turns off **Settings → Profiles → Window → Keep background colors opaque**. With that box checked, iTerm2 draws any colored background at full opacity, so diff rows (`:Gvdiffsplit`), visual selections and popups lose the window transparency.
+
 The profile sets the left Option key to send `Esc+`, which lets neovim see it as Meta. Mappings like `<M-c>` need this, so use left Option for them.
 
 See [`iterm/README.md`](iterm/README.md) for more detail.
@@ -89,7 +91,7 @@ Inside the `:Lazy` window:
 
 ## plugins
  - `nvim-cmp` - autocompletion (lsp, buffer, path, luasnip sources)
- - `nvim-treesitter` - syntax highlighting (lua, vim, vimdoc, query, javascript, typescript, rust, java, c, markdown)
+ - `nvim-treesitter` - syntax highlighting (lua, vim, vimdoc, query, javascript, typescript, rust, python, java, c, markdown)
  - `mbbill/undotree` - undo history visualizer
  - `ThePrimeagen/harpoon` (branch `harpoon2`) - quick file marking/jumping
  - `tpope/vim-fugitive` - git integration
@@ -98,6 +100,10 @@ Inside the `:Lazy` window:
  - `rebelot/kanagawa.nvim` - colorscheme
  - `neovim/nvim-lspconfig` + `mason-org/mason.nvim` - LSP client/installer
  - `nvim-tree/nvim-tree.lua` - file explorer sidebar (replaces netrw)
+ - `RRethy/vim-illuminate` - highlight other instances of the word under the cursor
+ - `folke/snacks.nvim` (scroll only) - smooth scrolling for `<C-f>`, `<C-d>`, `gg`/`G`, `n`, jumps and other moves within a file
+ - `nvim-treesitter/nvim-treesitter-context` - pins the enclosing function/struct/enum/impl to the top of the window
+ - `polarmutex/git-worktree.nvim` - switch between and create git worktrees from telescope
  - `christoomey/vim-tmux-navigator` - move between nvim splits and tmux panes with `<C-h/j/k/l>` (see tmux section below)
 
 ## LSPs
@@ -161,6 +167,18 @@ The `<CR>` remap in `init.lua` runs `:noh` after a search. This hides the highli
 |---|---|
 | `<leader>e` | show line diagnostics in floating window |
 
+### editor toggles and navigation (`<leader>t*`)
+| key | action | plugin |
+|---|---|---|
+| `<leader>th` | toggle LSP inlay hints (types, parameter names) in this buffer | built-in |
+| `<leader>ts` | toggle smooth scrolling | snacks |
+| `<leader>tc` | toggle the sticky context lines at the top of the window | treesitter-context |
+| `[C` | jump up to the enclosing context (function, struct...) | treesitter-context |
+| `<C-f>` | page down; the cursor lands just below the sticky context lines instead of under them | treesitter-context |
+| `]r` / `[r` | jump to the next/previous instance of the word under the cursor | illuminate |
+
+Inlay hints come from rust-analyzer and lua-language-server. pyright does not send them, so `<leader>th` does nothing in Python. Switch to `basedpyright` if you want them there.
+
 ### tmux navigation (vim-tmux-navigator)
 Works in both directions when nvim runs inside tmux. Ctrl-h/j/k/l move between nvim splits and tmux panes, and leave nvim when the cursor is at the edge of the split.
 | key | action |
@@ -215,9 +233,18 @@ A "hunk" is one block of changed lines, the same block gitsigns marks in the sig
 | `<leader>gp` | preview hunk inline, showing the original lines | gitsigns |
 | `<leader>gu` | reset hunk to the committed version (`u` brings it back) | gitsigns |
 | `<leader>gb` | blame current line in a popup | gitsigns |
+| `<leader>gm` | full commit message (and that commit's diff) for the current line; press again to focus the popup | gitsigns |
+| `<leader>gP` | show the GitHub PR that introduced the current line (title, link, description) | `gh` CLI |
+| `<leader>go` | open the last PR shown by `<leader>gP` in the browser | `gh` CLI |
+| `<leader>gw` | switch git worktree (in the picker, `<M-d>` deletes the selected one, `<M-c>` creates one) | git-worktree |
+| `<leader>gW` | create a git worktree | git-worktree |
 | `<leader>gs` | open `:Git` status | fugitive |
 | `<leader>gd` | side-by-side diff of the file (`:Gvdiffsplit`) | fugitive |
 | `<leader>gB` | blame the whole file (`:Git blame`) | fugitive |
+
+`<leader>gP` needs `gh` installed and logged in (`gh auth login`). It finds the commit with `git blame`, then asks GitHub which PR contains it. Commits pushed straight to the branch have no PR, so the popup shows the commit summary instead.
+
+Switching worktrees changes nvim's working directory. The open file reopens at the same path in the new worktree, and nvim-tree follows the new directory.
 
 Inside `:Gvdiffsplit`, `do` pulls a change from the other side and `dp` pushes it across.
 
